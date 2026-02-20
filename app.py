@@ -392,14 +392,14 @@ def login():
     if not user.is_active:
         return jsonify({'error': 'Your account has been deactivated. Contact admin.'}), 403
     session['user_id'] = user.id
-    session.permanent = True
+    session.permanent = False
     return jsonify({
         'id': user.id, 'name': user.name, 'email': user.email,
         'role': user.role, 'usn': user.usn, 'semester': user.semester,
         'phone': user.phone, 'is_active': user.is_active,
         'campus_id': user.campus_id, 'department_id': user.department_id,
-        'campus_name': user.campus.name if user.campus else '',
-        'department_name': user.department.name if user.department else ''
+        'campus_name': user.campus.name if user.campus_id and user.campus else '',
+        'department_name': user.department.name if user.department_id and user.department else ''
     })
 
 @app.route('/api/auth/logout', methods=['POST'])
@@ -419,8 +419,8 @@ def me():
         'role': user.role, 'usn': user.usn, 'semester': user.semester,
         'phone': user.phone, 'is_active': user.is_active,
         'campus_id': user.campus_id, 'department_id': user.department_id,
-        'campus_name': user.campus.name if user.campus else '',
-        'department_name': user.department.name if user.department else ''
+        'campus_name': user.campus.name if user.campus_id and user.campus else '',
+        'department_name': user.department.name if user.department_id and user.department else ''
     })
 
 @app.route('/api/auth/register', methods=['POST'])
