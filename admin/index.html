@@ -712,14 +712,16 @@
             const audience = document.getElementById('nt-audience').value;
             const notice_type = document.getElementById('nt-type').value;
             if (!title || !content) { showToast('Title and content required', 'error'); return; }
-            const res = await fetch(`${API}/api/admin/notice`, {
-                method: 'POST', credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, content, is_urgent, audience, notice_type })
-            });
-            const data = await res.json();
-            if (res.ok) { showToast('Notice posted!', 'success'); closeModal('notice-modal'); loadNotices(); }
-            else showToast(data.error || 'Failed', 'error');
+            try {
+                const res = await fetch(`${API}/api/admin/notice`, {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content, is_urgent, audience, notice_type })
+                });
+                const data = await res.json();
+                if (res.ok) { showToast('Notice posted!', 'success'); closeModal('notice-modal'); loadNotices(); }
+                else showToast(data.error || 'Failed to post notice', 'error');
+            } catch (e) { showToast('Network error — could not post notice', 'error'); }
         }
 
         async function deleteNotice(noticeId) {
@@ -791,37 +793,26 @@
       <td><span class="badge ${u.is_active ? 'badge-active' : 'badge-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
       <td>
         <div class="action-row">
-          ${u.id !== currentUser?.id ? (
-                    u.is_active
-                        ? `<button class="btn btn-danger btn-sm" onclick="deactivateUser(${u.id},'${escHtml(u.name)}')">
-                   <i class="fa fa-user-slash"></i> Deactivate
-                 </button>`
-                        : `<button class="btn btn-success btn-sm" onclick="activateUser(${u.id},'${escHtml(u.name)}')">
-                   <i class="fa fa-user-check"></i> Activate
-                 </button>`
-                ) : '<span style="font-size:.78rem;color:var(--text-muted)">You</span>'}
+          ${u.id !== currentUser?.id
+                    ? (u.role !== 'admin'
+                        ? `<button class="btn btn-sm" style="background:#7f1d1d;color:#fff;" onclick="deleteUser(${u.id},'${escHtml(u.name)}')">
+                     <i class="fa fa-trash"></i> Remove
+                   </button>`
+                        : '<span style="font-size:.78rem;color:var(--text-muted)">—</span>')
+                    : '<span style="font-size:.78rem;color:var(--text-muted)">You</span>'}
         </div>
       </td>
     </tr>`).join('');
         }
 
-        async function deactivateUser(userId, name) {
-            setConfirm('⚠️ Deactivate User',
-                `Remove authority for "${name}"? They will no longer be able to log in.`,
-                'Deactivate', 'var(--danger)',
-                async () => {
-                    const res = await fetch(`${API}/api/admin/user/${userId}/deactivate`, { method: 'POST', credentials: 'include' });
-                    const data = await res.json();
-                    if (res.ok) { showToast(data.message, 'success'); await loadUsers(''); updateStats(); }
-                    else showToast(data.error || 'Failed', 'error');
-                }
-            );
-        }
 
-        async function activateUser(userId, name) {
-            setConfirm('✅ Activate User', `Re-enable account for "${name}"?`, 'Activate', 'var(--success)',
+
+        async function deleteUser(userId, name) {
+            setConfirm('🗑️ Permanently Remove',
+                `This will permanently delete "${name}" and all their records. This cannot be undone.`,
+                'Remove', '#7f1d1d',
                 async () => {
-                    const res = await fetch(`${API}/api/admin/user/${userId}/activate`, { method: 'POST', credentials: 'include' });
+                    const res = await fetch(`${API}/api/admin/user/${userId}`, { method: 'DELETE', credentials: 'include' });
                     const data = await res.json();
                     if (res.ok) { showToast(data.message, 'success'); await loadUsers(''); updateStats(); }
                     else showToast(data.error || 'Failed', 'error');
