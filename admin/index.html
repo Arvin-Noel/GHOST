@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DHI ERP — Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+    <!-- ═══════════════════════ LOGIN ═══════════════════════ -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="logo-icon">A</div>
+                <div>
+                    <h1>DHI ERP — Admin</h1>
+                    <span>Restricted Access</span>
+                </div>
+            </div>
+            <h2>Administrator Login</h2>
+            <p>Only authorized admin accounts may access this portal.</p>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="admin@dhi.edu" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••••••" />
+            </div>
+            <div id="login-error" style="color:#dc2626;font-size:.82rem;margin-bottom:.8rem;display:none;"></div>
+            <button class="btn btn-dark btn-full" onclick="doLogin()">
+                <i class="fa fa-shield-alt"></i> Sign In
+            </button>
+            <p style="margin-top:1rem;font-size:.78rem;color:var(--text-muted);text-align:center;">
+                Default: admin@dhi.edu / admin123
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ MAIN APP ═══════════════════════ -->
+    <div id="app" style="display:none;width:100%">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">A</div>
+                <div class="sidebar-title">
+                    <h2>DHI ERP</h2>
+                    <span>Admin Panel</span>
+                </div>
+            </div>
+            <div class="sidebar-user">
+                <div class="user-name" id="sidebar-name">Loading…</div>
+                <div class="user-role">System Administrator</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Overview</div>
+                <div class="nav-item active" onclick="showTab('overview', this)">
+                    <i class="nav-icon fa fa-chart-bar"></i> Overview
+                </div>
+                <div class="nav-section-label">Documents</div>
+                <div class="nav-item" onclick="showTab('faculty-docs', this)">
+                    <i class="nav-icon fa fa-chalkboard-teacher"></i> Faculty Documents
+                </div>
+                <div class="nav-item" onclick="showTab('student-docs', this)">
+                    <i class="nav-icon fa fa-graduation-cap"></i> Student Documents
+                    <span class="nav-badge" id="badge-student-docs" style="display:none">0</span>
+                </div>
+                <div class="nav-section-label">Registration</div>
+                <div class="nav-item" onclick="showTab('registrations', this)">
+                    <i class="nav-icon fa fa-user-plus"></i> Registrations
+                    <span class="nav-badge" id="badge-regs" style="display:none">0</span>
+                </div>
+                <div class="nav-section-label">Communication</div>
+                <div class="nav-item" onclick="showTab('notices', this)">
+                    <i class="nav-icon fa fa-bullhorn"></i> Notices & Circulars
+                </div>
+                <div class="nav-section-label">Administration</div>
+                <div class="nav-item" onclick="showTab('users', this)">
+                    <i class="nav-icon fa fa-users-cog"></i> User Management
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full btn-sm" style="border-color:#334155;color:#94a3b8"
+                    onclick="doLogout()">
+                    <i class="fa fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <div class="topbar">
+                <h1 id="topbar-title">Overview</h1>
+                <span
+                    style="font-size:.8rem;background:#e0f2fe;color:#0369a1;padding:.3rem .85rem;border-radius:99px;font-weight:600">Admin</span>
+            </div>
+
+            <!-- ─── OVERVIEW ─── -->
+            <div class="tab-panel active" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card" style="--card-accent:#0ea5e9">
+                        <div class="stat-val" id="s-faculty-docs">0</div>
+                        <div class="stat-label">Faculty Documents</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:#8b5cf6">
+                        <div class="stat-val" id="s-student-docs">0</div>
+                        <div class="stat-label">Student Submissions</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:#f59e0b">
+                        <div class="stat-val" id="s-pending-docs">0</div>
+                        <div class="stat-label">Pending Review</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:#10b981">
+                        <div class="stat-val" id="s-approved-docs">0</div>
+                        <div class="stat-label">Approved Docs</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:#ef4444">
+                        <div class="stat-val" id="s-pending-regs">0</div>
+                        <div class="stat-label">Pending Registrations</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent:#6366f1">
+                        <div class="stat-val" id="s-total-users">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Recent Submissions</h3>
+                                <p>Latest student uploads</p>
+                            </div>
+                        </div>
+                        <div id="ov-submissions"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Pending Registrations</h3>
+                                <p>Awaiting admin review</p>
+                            </div>
+                        </div>
+                        <div id="ov-regs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── FACULTY DOCS ─── -->
+            <div class="tab-panel" id="tab-faculty-docs">
+                <div class="section-header">
+                    <div>
+                        <h2>Faculty Documents</h2>
+                        <p>All materials uploaded by faculty</p>
+                    </div>
+                    <div class="filter-bar" style="margin:0">
+                        <button class="filter-btn active" onclick="filterDocs('faculty','all',this)">All</button>
+                        <button class="filter-btn" onclick="filterDocs('faculty','approved',this)">Approved</button>
+                        <button class="filter-btn" onclick="filterDocs('faculty','pending',this)">Pending</button>
+                        <button class="filter-btn" onclick="filterDocs('faculty','rejected',this)">Rejected</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Faculty</th>
+                                    <th>Type</th>
+                                    <th>Uploaded</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="faculty-docs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── STUDENT DOCS ─── -->
+            <div class="tab-panel" id="tab-student-docs">
+                <div class="section-header">
+                    <div>
+                        <h2>Student Submissions</h2>
+                        <p>Documents uploaded by students</p>
+                    </div>
+                    <div class="filter-bar" style="margin:0">
+                        <button class="filter-btn active" onclick="filterDocs('student','all',this)">All</button>
+                        <button class="filter-btn" onclick="filterDocs('student','pending',this)">Pending</button>
+                        <button class="filter-btn" onclick="filterDocs('student','approved',this)">Approved</button>
+                        <button class="filter-btn" onclick="filterDocs('student','rejected',this)">Rejected</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Student</th>
+                                    <th>USN</th>
+                                    <th>Semester</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-docs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── REGISTRATIONS ─── -->
+            <div class="tab-panel" id="tab-registrations">
+                <div class="section-header">
+                    <div>
+                        <h2>Student Registrations</h2>
+                        <p>Review and action pending registration requests</p>
+                    </div>
+                    <div class="filter-bar" style="margin:0">
+                        <button class="filter-btn active" onclick="loadRegs('pending',this)">Pending</button>
+                        <button class="filter-btn" onclick="loadRegs('approved',this)">Approved</button>
+                        <button class="filter-btn" onclick="loadRegs('rejected',this)">Rejected</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>USN</th>
+                                    <th>Semester</th>
+                                    <th>Campus</th>
+                                    <th>Requested</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="regs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── NOTICES ─── -->
+            <div class="tab-panel" id="tab-notices">
+                <div class="section-header">
+                    <div>
+                        <h2>Notices &amp; Circulars</h2>
+                        <p>Post announcements to faculty, students, or everyone</p>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openNoticeModal()">
+                        <i class="fa fa-plus"></i> New Notice
+                    </button>
+                </div>
+                <div class="notice-list" id="admin-notices-list"></div>
+            </div>
+
+            <!-- ─── USER MANAGEMENT ─── -->
+            <div class="tab-panel" id="tab-users">
+                <div class="section-header">
+                    <div>
+                        <h2>User Management</h2>
+                        <p>Manage faculty, student, and admin accounts</p>
+                    </div>
+                    <div class="filter-bar" style="margin:0">
+                        <button class="filter-btn active" onclick="loadUsers('',this)">All</button>
+                        <button class="filter-btn" onclick="loadUsers('faculty',this)">Faculty</button>
+                        <button class="filter-btn" onclick="loadUsers('student',this)">Students</button>
+                        <button class="filter-btn" onclick="loadUsers('admin',this)">Admins</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>USN/ID</th>
+                                    <th>Semester</th>
+                                    <th>Campus</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /main-content -->
+    </div><!-- /app -->
+
+    <!-- ════ NOTICE MODAL ════ -->
+    <div class="modal-overlay hidden" id="notice-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fa fa-bullhorn" style="color:var(--accent)"></i> Post Notice / Circular</h3>
+                <button class="modal-close" onclick="closeModal('notice-modal')"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" id="nt-title" placeholder="Notice or circular title" />
+            </div>
+            <div class="form-group">
+                <label>Content *</label>
+                <textarea id="nt-content" placeholder="Write the announcement here…"
+                    style="min-height:130px"></textarea>
+            </div>
+            <div class="two-col">
+                <div class="form-group">
+                    <label>Audience</label>
+                    <select id="nt-audience">
+                        <option value="all">Everyone</option>
+                        <option value="faculty">Faculty Only</option>
+                        <option value="students">Students Only</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="nt-type">
+                        <option value="notice">Notice</option>
+                        <option value="circular">Department Circular</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer">
+                    <input type="checkbox" id="nt-urgent" style="width:16px;height:16px;accent-color:var(--danger)" />
+                    <span
+                        style="font-size:.88rem;color:var(--text-primary);text-transform:none;letter-spacing:0;font-weight:500">Mark
+                        as Urgent</span>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('notice-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitNotice()"><i class="fa fa-paper-plane"></i> Post</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════ CONFIRM MODAL ════ -->
+    <div class="modal-overlay hidden" id="confirm-modal">
+        <div class="modal" style="max-width:380px">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirm</h3>
+                <button class="modal-close" onclick="closeModal('confirm-modal')"><i class="fa fa-times"></i></button>
+            </div>
+            <p id="confirm-msg" style="color:var(--text-muted);font-size:.9rem;line-height:1.6"></p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancel</button>
+                <button class="btn" id="confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════ TOAST ════ -->
+    <div id="toast"></div>
+
+    <script>
+        const API = '';
+        let currentUser = null;
+        let allFacultyDocs = [];
+        let allStudentDocs = [];
+        let allRegs = [];
+        let allUsers = [];
+        let allNotices = [];
+        let facultyFilter = 'all';
+        let studentFilter = 'all';
+
+        // ══════ Auth ══════
+        async function doLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.style.display = 'none';
+            try {
+                const res = await fetch(`${API}/api/auth/login`, {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
+                if (data.role !== 'admin') {
+                    errEl.textContent = 'This portal is for administrators only.'; errEl.style.display = 'block'; return;
+                }
+                currentUser = data;
+                document.getElementById('sidebar-name').textContent = data.name;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app').style.display = 'flex';
+                initDashboard();
+            } catch (e) {
+                errEl.textContent = 'Cannot connect to server.'; errEl.style.display = 'block';
+            }
+        }
+
+        async function doLogout() {
+            await fetch(`${API}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            location.reload();
+        }
+
+        document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+        (async () => {
+            try {
+                const res = await fetch(`${API}/api/auth/me`, { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.role === 'admin') {
+                        currentUser = data;
+                        document.getElementById('sidebar-name').textContent = data.name;
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('app').style.display = 'flex';
+                        initDashboard();
+                    }
+                }
+            } catch (e) { }
+        })();
+
+        // ══════ Nav ══════
+        const tabTitles = {
+            overview: 'Overview', 'faculty-docs': 'Faculty Documents',
+            'student-docs': 'Student Submissions', registrations: 'Student Registrations',
+            notices: 'Notices & Circulars', users: 'User Management'
+        };
+        function showTab(id, el) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`tab-${id}`).classList.add('active');
+            if (el) el.classList.add('active');
+            document.getElementById('topbar-title').textContent = tabTitles[id] || id;
+            if (id === 'faculty-docs') loadDocs('faculty', facultyFilter);
+            if (id === 'student-docs') loadDocs('student', studentFilter);
+            if (id === 'registrations') loadRegs('pending');
+            if (id === 'notices') loadNotices();
+            if (id === 'users') loadUsers('');
+        }
+
+        // ══════ Dashboard init ══════
+        async function initDashboard() {
+            await Promise.all([
+                loadDocs('faculty', 'all'), loadDocs('student', 'all'),
+                loadRegs('pending'), loadUsers(''), loadNotices()
+            ]);
+            updateStats();
+            renderOverview();
+        }
+
+        function updateStats() {
+            document.getElementById('s-faculty-docs').textContent = allFacultyDocs.length;
+            document.getElementById('s-student-docs').textContent = allStudentDocs.length;
+            document.getElementById('s-pending-docs').textContent = [...allFacultyDocs, ...allStudentDocs].filter(d => d.status === 'pending').length;
+            document.getElementById('s-approved-docs').textContent = [...allFacultyDocs, ...allStudentDocs].filter(d => d.status === 'approved').length;
+            document.getElementById('s-pending-regs').textContent = allRegs.length;
+            document.getElementById('s-total-users').textContent = allUsers.length;
+
+            // Sidebar badges
+            const pendingStudentDocs = allStudentDocs.filter(d => d.status === 'pending').length;
+            const badge1 = document.getElementById('badge-student-docs');
+            const badge2 = document.getElementById('badge-regs');
+            badge1.style.display = pendingStudentDocs ? 'inline-flex' : 'none';
+            badge1.textContent = pendingStudentDocs;
+            badge2.style.display = allRegs.length ? 'inline-flex' : 'none';
+            badge2.textContent = allRegs.length;
+        }
+
+        function renderOverview() {
+            // Submissions widget
+            const s = document.getElementById('ov-submissions');
+            const recent = allStudentDocs.slice(0, 4);
+            s.innerHTML = recent.length ? recent.map(d => `
+    <div style="display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--border)">
+      <div class="${fiClass(d.file_type)} file-icon">${d.file_type.toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(d.title)}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">${escHtml(d.uploader_name)} · ${relTime(d.uploaded_at)}</div>
+      </div>
+      <span class="badge badge-${d.status}">${d.status}</span>
+    </div>`).join('') :
+                '<div class="empty-state"><div class="es-icon">📂</div><p>No submissions</p></div>';
+
+            // Regs widget
+            const r = document.getElementById('ov-regs');
+            const pending = allRegs.slice(0, 4);
+            r.innerHTML = pending.length ? pending.map(reg => `
+    <div style="display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:1.3rem">👤</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:.88rem">${escHtml(reg.student_name)}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">USN: ${escHtml(reg.usn)} · ${escHtml(reg.campus_name)}</div>
+      </div>
+      <span class="badge badge-pending">Pending</span>
+    </div>`).join('') :
+                '<div class="empty-state"><div class="es-icon">✅</div><p>No pending registrations</p></div>';
+        }
+
+        // ══════ Documents ══════
+        async function loadDocs(role, status) {
+            try {
+                let url = `${API}/api/admin/documents?role=${role}`;
+                if (status && status !== 'all') url += `&status=${status}`;
+                const res = await fetch(url, { credentials: 'include' });
+                if (res.ok) {
+                    const docs = await res.json();
+                    if (role === 'faculty') allFacultyDocs = docs;
+                    else allStudentDocs = docs;
+                }
+            } catch (e) { }
+            if (role === 'faculty') renderFacultyDocs();
+            else renderStudentDocs();
+        }
+
+        function filterDocs(role, status, btn) {
+            const tableId = role === 'faculty' ? 'tab-faculty-docs' : 'tab-student-docs';
+            document.querySelectorAll(`#${tableId} .filter-btn`).forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (role === 'faculty') facultyFilter = status;
+            else studentFilter = status;
+            loadDocs(role, status);
+        }
+
+        function renderFacultyDocs() {
+            const tbody = document.getElementById('faculty-docs-tbody');
+            if (!allFacultyDocs.length) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="es-icon">📄</div><p>No faculty documents</p></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = allFacultyDocs.map(d => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:.7rem">
+          <div class="${fiClass(d.file_type)} file-icon">${d.file_type.toUpperCase()}</div>
+          <div>
+            <div style="font-weight:600">${escHtml(d.title)}</div>
+            <div style="font-size:.73rem;color:var(--text-muted)">${escHtml(d.original_name)}</div>
+          </div>
+        </div>
+      </td>
+      <td>${escHtml(d.uploader_name)}</td>
+      <td><span class="badge ${d.file_type === 'pdf' ? 'badge-rejected' : d.file_type === 'pptx' || d.file_type === 'ppt' ? 'badge-circular' : 'badge-active'}" style="text-transform:uppercase">${d.file_type}</span></td>
+      <td style="font-size:.8rem;color:var(--text-muted)">${relTime(d.uploaded_at)}</td>
+      <td><span class="badge badge-${d.status}">${d.status}</span></td>
+      <td>
+        <div class="action-row">
+          <a href="${API}${d.download_url}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-eye"></i></a>
+          ${d.status === 'pending' ? `
+            <button class="btn btn-success btn-sm" onclick="adminReview(${d.id},'approve')"><i class="fa fa-check"></i></button>
+            <button class="btn btn-danger btn-sm"  onclick="adminReview(${d.id},'reject')"><i class="fa fa-times"></i></button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+        }
+
+        function renderStudentDocs() {
+            const tbody = document.getElementById('student-docs-tbody');
+            if (!allStudentDocs.length) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="es-icon">📋</div><p>No student submissions</p></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = allStudentDocs.map(d => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:.7rem">
+          <div class="${fiClass(d.file_type)} file-icon">${d.file_type.toUpperCase()}</div>
+          <div>
+            <div style="font-weight:600">${escHtml(d.title)}</div>
+            <div style="font-size:.73rem;color:var(--text-muted)">${escHtml(d.original_name)}</div>
+          </div>
+        </div>
+      </td>
+      <td>${escHtml(d.uploader_name)}</td>
+      <td><code style="font-size:.8rem;background:#f1f5f9;padding:.15rem .4rem;border-radius:4px">${escHtml(d.uploader_usn || '—')}</code></td>
+      <td style="font-size:.82rem">—</td>
+      <td style="font-size:.8rem;color:var(--text-muted)">${relTime(d.uploaded_at)}</td>
+      <td><span class="badge badge-${d.status}">${d.status}</span></td>
+      <td>
+        <div class="action-row">
+          <a href="${API}${d.download_url}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-eye"></i></a>
+          ${d.status === 'pending' ? `
+            <button class="btn btn-success btn-sm" onclick="adminReview(${d.id},'approve')"><i class="fa fa-check"></i> Approve</button>
+            <button class="btn btn-danger btn-sm"  onclick="adminReview(${d.id},'reject')"><i class="fa fa-times"></i> Reject</button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+        }
+
+        async function adminReview(docId, action) {
+            setConfirm(
+                action === 'approve' ? '✅ Approve Document' : '🗑️ Reject Document',
+                action === 'approve' ? 'Approve this document? It will be publicly visible.' : 'Reject and permanently delete this document?',
+                action === 'approve' ? 'Approve' : 'Reject',
+                action === 'approve' ? 'var(--success)' : 'var(--danger)',
+                async () => {
+                    const res = await fetch(`${API}/api/admin/review/${docId}`, {
+                        method: 'POST', credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        showToast(`Document ${action}d`, 'success');
+                        await Promise.all([loadDocs('faculty', facultyFilter), loadDocs('student', studentFilter)]);
+                        updateStats();
+                    } else showToast(data.error || 'Failed', 'error');
+                }
+            );
+        }
+
+        // ══════ Registrations ══════
+        async function loadRegs(status, btn) {
+            if (btn) {
+                document.querySelectorAll('#tab-registrations .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            try {
+                const res = await fetch(`${API}/api/admin/registrations?status=${status}`, { credentials: 'include' });
+                if (res.ok) allRegs = await res.json();
+            } catch (e) { }
+            renderRegs(status);
+        }
+
+        function renderRegs(status) {
+            const tbody = document.getElementById('regs-tbody');
+            if (!allRegs.length) {
+                tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="es-icon">👥</div><p>No ${status} registrations</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = allRegs.map(r => `
+    <tr>
+      <td><strong>${escHtml(r.student_name)}</strong></td>
+      <td style="font-size:.83rem">${escHtml(r.email)}</td>
+      <td><code style="font-size:.8rem;background:#f1f5f9;padding:.15rem .4rem;border-radius:4px;color:#0369a1;font-weight:700">${escHtml(r.usn)}</code></td>
+      <td>${escHtml(r.semester)}</td>
+      <td><span class="campus-tag">${escHtml(r.campus_name)}</span></td>
+      <td style="font-size:.8rem;color:var(--text-muted)">${relTime(r.requested_at)}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        ${r.status === 'pending' ? `
+          <div class="action-row">
+            <button class="btn btn-success btn-sm" onclick="actionReg(${r.id},'approve')">
+              <i class="fa fa-check"></i> Approve
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="actionReg(${r.id},'reject')">
+              <i class="fa fa-times"></i> Reject
+            </button>
+          </div>` : '—'}
+      </td>
+    </tr>`).join('');
+        }
+
+        async function actionReg(regId, action) {
+            setConfirm(
+                action === 'approve' ? '✅ Approve Registration' : '❌ Reject Registration',
+                action === 'approve'
+                    ? 'Approve this student registration? Their account will be activated and they can log in.'
+                    : 'Reject this registration? The student will not be able to create an account with this USN.',
+                action === 'approve' ? 'Approve' : 'Reject',
+                action === 'approve' ? 'var(--success)' : 'var(--danger)',
+                async () => {
+                    const res = await fetch(`${API}/api/admin/registration/${regId}/action`, {
+                        method: 'POST', credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        showToast(data.message || `Registration ${action}d`, 'success');
+                        await loadRegs('pending');
+                        await loadUsers('');
+                        updateStats();
+                    } else showToast(data.error || 'Failed', 'error');
+                }
+            );
+        }
+
+        // ══════ Notices ══════
+        async function loadNotices() {
+            try {
+                const res = await fetch(`${API}/api/admin/notices`, { credentials: 'include' });
+                if (res.ok) allNotices = await res.json();
+            } catch (e) { }
+            renderNotices();
+        }
+
+        function openNoticeModal() {
+            document.getElementById('nt-title').value = '';
+            document.getElementById('nt-content').value = '';
+            document.getElementById('nt-urgent').checked = false;
+            document.getElementById('nt-audience').value = 'all';
+            document.getElementById('nt-type').value = 'notice';
+            openModal('notice-modal');
+        }
+
+        async function submitNotice() {
+            const title = document.getElementById('nt-title').value.trim();
+            const content = document.getElementById('nt-content').value.trim();
+            const is_urgent = document.getElementById('nt-urgent').checked;
+            const audience = document.getElementById('nt-audience').value;
+            const notice_type = document.getElementById('nt-type').value;
+            if (!title || !content) { showToast('Title and content required', 'error'); return; }
+            const res = await fetch(`${API}/api/admin/notice`, {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content, is_urgent, audience, notice_type })
+            });
+            const data = await res.json();
+            if (res.ok) { showToast('Notice posted!', 'success'); closeModal('notice-modal'); loadNotices(); }
+            else showToast(data.error || 'Failed', 'error');
+        }
+
+        async function deleteNotice(noticeId) {
+            setConfirm('🗑️ Delete Notice', 'Permanently delete this notice?', 'Delete', 'var(--danger)', async () => {
+                const res = await fetch(`${API}/api/admin/notice/${noticeId}`, { method: 'DELETE', credentials: 'include' });
+                if (res.ok) { showToast('Notice deleted', 'success'); loadNotices(); }
+                else showToast('Failed', 'error');
+            });
+        }
+
+        function renderNotices() {
+            const c = document.getElementById('admin-notices-list');
+            if (!allNotices.length) {
+                c.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><p>No notices</p></div>'; return;
+            }
+            c.innerHTML = allNotices.map(n => `
+    <div class="notice-card ${n.is_urgent ? 'urgent' : ''}">
+      <div style="display:flex;align-items:flex-start;gap:.7rem">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;flex-wrap:wrap">
+            <span class="notice-title">${escHtml(n.title)}</span>
+            ${isNew(n.posted_at) ? '<span class="badge badge-new">NEW</span>' : ''}
+            ${n.is_urgent ? '<span class="badge badge-urgent"><i class="fa fa-exclamation-triangle"></i> Urgent</span>' : ''}
+            ${n.notice_type === 'circular' ? '<span class="badge badge-circular">Circular</span>' : ''}
+            <span style="font-size:.72rem;background:#f1f5f9;color:#64748b;padding:.15rem .6rem;border-radius:99px;font-weight:600">
+              ${n.audience === 'all' ? 'Everyone' : n.audience === 'faculty' ? 'Faculty' : 'Students'}
+            </span>
+          </div>
+          <div class="notice-meta">By <strong>${escHtml(n.posted_by_name)}</strong> · ${relTime(n.posted_at)}</div>
+          <div class="notice-body">${escHtml(n.content)}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="deleteNotice(${n.id})" title="Delete">
+          <i class="fa fa-trash"></i>
+        </button>
+      </div>
+    </div>`).join('');
+        }
+
+        // ══════ Users ══════
+        async function loadUsers(role, btn) {
+            if (btn) {
+                document.querySelectorAll('#tab-users .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            try {
+                const res = await fetch(`${API}/api/admin/users?role=${role}`, { credentials: 'include' });
+                if (res.ok) allUsers = await res.json();
+            } catch (e) { }
+            renderUsers();
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('users-tbody');
+            if (!allUsers.length) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="es-icon">👤</div><p>No users found</p></div></td></tr>'; return;
+            }
+            tbody.innerHTML = allUsers.map(u => `
+    <tr>
+      <td><strong>${escHtml(u.name)}</strong></td>
+      <td style="font-size:.83rem">${escHtml(u.email)}</td>
+      <td>
+        <span class="badge ${u.role === 'admin' ? 'badge-circular' : u.role === 'faculty' ? 'badge-approved' : 'badge-pending'}">
+          ${u.role}
+        </span>
+      </td>
+      <td><code style="font-size:.8rem;background:#f1f5f9;padding:.15rem .4rem;border-radius:4px">${escHtml(u.usn || '—')}</code></td>
+      <td>${escHtml(u.semester || '—')}</td>
+      <td>${u.campus_name ? `<span class="campus-tag">${escHtml(u.campus_name)}</span>` : '—'}</td>
+      <td><span class="badge ${u.is_active ? 'badge-active' : 'badge-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <div class="action-row">
+          ${u.id !== currentUser?.id ? (
+                    u.is_active
+                        ? `<button class="btn btn-danger btn-sm" onclick="deactivateUser(${u.id},'${escHtml(u.name)}')">
+                   <i class="fa fa-user-slash"></i> Deactivate
+                 </button>`
+                        : `<button class="btn btn-success btn-sm" onclick="activateUser(${u.id},'${escHtml(u.name)}')">
+                   <i class="fa fa-user-check"></i> Activate
+                 </button>`
+                ) : '<span style="font-size:.78rem;color:var(--text-muted)">You</span>'}
+        </div>
+      </td>
+    </tr>`).join('');
+        }
+
+        async function deactivateUser(userId, name) {
+            setConfirm('⚠️ Deactivate User',
+                `Remove authority for "${name}"? They will no longer be able to log in.`,
+                'Deactivate', 'var(--danger)',
+                async () => {
+                    const res = await fetch(`${API}/api/admin/user/${userId}/deactivate`, { method: 'POST', credentials: 'include' });
+                    const data = await res.json();
+                    if (res.ok) { showToast(data.message, 'success'); await loadUsers(''); updateStats(); }
+                    else showToast(data.error || 'Failed', 'error');
+                }
+            );
+        }
+
+        async function activateUser(userId, name) {
+            setConfirm('✅ Activate User', `Re-enable account for "${name}"?`, 'Activate', 'var(--success)',
+                async () => {
+                    const res = await fetch(`${API}/api/admin/user/${userId}/activate`, { method: 'POST', credentials: 'include' });
+                    const data = await res.json();
+                    if (res.ok) { showToast(data.message, 'success'); await loadUsers(''); updateStats(); }
+                    else showToast(data.error || 'Failed', 'error');
+                }
+            );
+        }
+
+        // ══════ Helpers ══════
+        function fiClass(ext) {
+            const e = (ext || '').toLowerCase();
+            if (e === 'pdf') return 'fi-pdf file-icon';
+            if (['doc', 'docx'].includes(e)) return 'fi-docx file-icon';
+            if (['ppt', 'pptx'].includes(e)) return 'fi-pptx file-icon';
+            if (['jpg', 'jpeg', 'png'].includes(e)) return 'fi-jpg file-icon';
+            return 'fi-default file-icon';
+        }
+        function isNew(iso) { return (Date.now() - new Date(iso).getTime()) < 86400000; }
+        function relTime(iso) {
+            const d = new Date(iso), diff = Date.now() - d.getTime();
+            if (diff < 60000) return 'just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function escHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ══════ Modal ══════
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function setConfirm(title, msg, label, color, cb) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            const btn = document.getElementById('confirm-ok-btn');
+            btn.textContent = label;
+            btn.style.background = color;
+            btn.style.color = '#fff';
+            btn.onclick = async () => { closeModal('confirm-modal'); await cb(); };
+            openModal('confirm-modal');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(o => {
+            o.addEventListener('click', e => { if (e.target === o) o.classList.add('hidden'); });
+        });
+
+        // ══════ Toast ══════
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            t.innerHTML = `${icon} ${escHtml(msg)}`;
+            t.className = `show ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+    </script>
+</body>
+
+</html>

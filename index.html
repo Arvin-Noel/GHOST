@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>DHI ERP Portal</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f1c3f 0%, #1a3a6e 60%, #0ea5e920 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            text-align: center;
+            margin-bottom: .5rem
+        }
+
+        p {
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: .95rem
+        }
+
+        .cards {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 640px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem 1.8rem;
+            flex: 1;
+            min-width: 220px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+            transition: transform .2s, box-shadow .2s
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 28px 60px rgba(0, 0, 0, .4)
+        }
+
+        .card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f1c3f;
+            margin-bottom: .5rem
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: .85rem;
+            margin: 0 0 1.3rem
+        }
+
+        .btn {
+            display: inline-block;
+            padding: .65rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: .9rem;
+            text-decoration: none;
+            transition: all .2s
+        }
+
+        .btn-navy {
+            background: #0f1c3f;
+            color: #fff
+        }
+
+        .btn-navy:hover {
+            background: #1a3a6e
+        }
+
+        .btn-sky {
+            background: #0ea5e9;
+            color: #fff
+        }
+
+        .btn-sky:hover {
+            background: #0284c7
+        }
+
+        .badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #d97706;
+            font-size: .72rem;
+            font-weight: 700;
+            padding: .15rem .55rem;
+            border-radius: 99px;
+            margin-top: .5rem
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <h1>🎓 DHI ERP Portal</h1>
+        <p>College Enterprise Resource Planning System</p>
+        <div class="cards">
+            <div class="card">
+                <div class="icon">🧑‍🏫</div>
+                <h2>Faculty Dashboard</h2>
+                <p>Upload documents, review student submissions, and post urgent notices.</p>
+                <a href="/faculty/" class="btn btn-sky">Enter Faculty Portal</a>
+                <div class="badge">faculty@dhi.edu / faculty123</div>
+            </div>
+            <div class="card">
+                <div class="icon">🛡️</div>
+                <h2>Admin Dashboard</h2>
+                <p>Manage documents, registrations, users, and post circulars.</p>
+                <a href="/admin/" class="btn btn-navy">Enter Admin Portal</a>
+                <div class="badge">admin@dhi.edu / admin123</div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
